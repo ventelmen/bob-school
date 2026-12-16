@@ -1,6 +1,7 @@
 // =========================================================
 // НОВАЯ КАРТА: ШКОЛА-КОЛЬЦО (КАРЕ С ВНУТРЕННИМ ДВОРОМ)
 // =========================================================
+const uZ=a=>a.map(([x,y,w,h,color,name])=>({x,y,w,h,color,name})),uW=a=>a.map(([x,y,w,h,label,walkOn])=>({x,y,w,h,type:label?'prop':'wall',label:label||'',walkOn:!!walkOn})),uS=a=>a.map(([x,y])=>({x,y}));
 const RING_MAP = {
   stairs: [
     [600, 145, 'ЛЕСТНИЦА (С-ЗАП)'],
