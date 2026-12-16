@@ -146,6 +146,7 @@ body.rotated-mode #split-touch-zones{display:flex}body.rotated-mode .controls-hi
 </div>
 </div>
 
+<script src="ring_map.js"></script>
 <script>
 const SoundFX={
 ctx:null,muted:false,
@@ -199,6 +200,10 @@ const un=awareness>=100;document.getElementById('scenario-picker').style.display
 }
 function startSchoolBattle(){SoundFX.init();document.getElementById('menu-screen').style.display='none';document.getElementById('game-screen').style.display='block';if(window.innerHeight>window.innerWidth&&window.innerWidth<=900&&!isRotated)toggleScreenOrientation();resizeCanvas();initBattle();if(!gameLoopRunning){gameLoopRunning=true;requestAnimationFrame(gameLoop);}}
 function returnToMenu(){document.getElementById('round-modal').style.display='none';document.getElementById('game-screen').style.display='none';document.getElementById('menu-screen').style.display='flex';if(isRotated)toggleScreenOrientation();gameActive=false;}
+<div class="grid grid-cols-2 gap-1.5">
+<button id="map-h" onclick="selectMap('h')" class="bg-blue-800 text-white border-2 border-blue-300 rounded-xl py-1.5 px-1 text-[10px] font-extrabold cursor-pointer">🏫 КАРТА 1: ШКОЛА «Н»</button>
+<button id="map-ring" onclick="selectMap('ring')" class="bg-slate-700 text-slate-300 border-2 border-slate-600 rounded-xl py-1.5 px-1 text-[10px] font-extrabold cursor-pointer">🏟️ КАРТА 2: КОЛЬЦО СО ДВОРОМ</button>
+</div>
 
 const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d'),fogCanvas=document.createElement('canvas'),fogCtx=fogCanvas.getContext('2d');
 let gameLoopRunning=false,gameActive=false,currentFloor=1,stairCooldown=0,selectedWeapon='rifle',aimingKapitoshka=false,gbrAlerted=false,gbrTimer=60,gbrSpawned=false;
@@ -230,6 +235,29 @@ let dg=0;if(!agg&&sf){const dP=Math.hypot(n.x-pl.x,n.y-pl.y);if(dP<300)dg+=(300-
 const c=dN+Math.hypot(gx-n.x,gy-n.y)+dg;if(c<bc){bc=c;bn=n;}
 }
 return bn?{x:bn.x,y:bn.y}:{x:gx,y:gy};
+}let currentMap='h';
+const CLASSIC_MAP={
+  stairs:stairs.map(s=>({...s})),
+  floorsData:{1:floorsData[1],2:floorsData[2]},
+  navNodes:{1:navNodes[1],2:navNodes[2]},
+  exitPt:{x:1300,y:1230},
+  playerSpawn:{x:1300,y:1340},
+  gbrSpawns:[[1265,1235,'ГБР #1'],[1335,1235,'ГБР #2']]
+};
+function selectMap(m){
+  currentMap=m;
+  const src=m==='ring'?RING_MAP:CLASSIC_MAP;
+  stairs.splice(0,stairs.length,...src.stairs);
+  floorsData[1]=src.floorsData[1];
+  floorsData[2]=src.floorsData[2];
+  navNodes[1]=src.navNodes[1];
+  navNodes[2]=src.navNodes[2];
+  EXIT_PT.x=src.exitPt.x;
+  EXIT_PT.y=src.exitPt.y;
+  ['h','ring'].forEach(k=>{
+    const el=document.getElementById('map-'+k);
+    if(el)el.className=(k===m?'bg-blue-800 text-white border-2 border-blue-300':'bg-slate-700 text-slate-300 border-2 border-slate-600')+' rounded-xl py-1.5 px-1 text-[10px] font-extrabold cursor-pointer';
+  });
 }
 
 const wCfg={rifle:{name:'АВТОМАТ (∞)',max:30,rel:1.35},shotgun:{name:'ДРОБОВИК (∞)',max:6,rel:1.6},knife:{name:'ВОДНЫЙ НОЖ',max:1,rel:0}};
