@@ -416,7 +416,9 @@ const spd=selectedWeapon==='knife'?bob.baseSpeed*1.35:bob.baseSpeed;
 let mx=(keys['KeyD']||keys['ArrowRight']?1:0)-(keys['KeyA']||keys['ArrowLeft']?1:0),my=(keys['KeyS']||keys['ArrowDown']?1:0)-(keys['KeyW']||keys['ArrowUp']?1:0);
 if(touchInput.moveX!==0||touchInput.moveY!==0){mx=touchInput.moveX;my=touchInput.moveY;}
 const len=Math.hypot(mx,my);if(len>0){bob.x+=(mx/Math.max(1,len))*spd*dt;bob.y+=(my/Math.max(1,len))*spd*dt;}
-if(touchInput.aimActive&&Math.hypot(touchInput.aimX,touchInput.aimY)>.08)bob.angle=Math.atan2(touchInput.aimY,touchInput.aimX);else if(len>0)bob.angle=Math.atan2(my,mx);
+if(touchInput.aimActive&&Math.hypot(touchInput.aimX,touchInput.aimY)>.08)bob.angle=Math.atan2(touchInput.aimY,touchInput.aimX);
+else if(!isRotated&&(mouse.x!==0||mouse.y!==0))bob.angle=Math.atan2((mouse.y-canvas.height/2)/camera.zoom+camera.y-bob.y,(mouse.x-canvas.width/2)/camera.zoom+camera.x-bob.x);
+else if(len>0)bob.angle=Math.atan2(my,mx);
 if(touchInput.firing||mouse.down||keys['Space'])performBobAttack(bob);
 resolveWallCollision(bob);document.getElementById('stair-prompt').style.display=stairs.some(st=>bob.x>=st.x&&bob.x<=st.x+st.w&&bob.y>=st.y&&bob.y<=st.y+st.h)?'block':'none';
 }else if(bob.isGBR){
